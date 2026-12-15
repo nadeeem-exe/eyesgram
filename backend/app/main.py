@@ -1,4 +1,5 @@
 import threading
+from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,6 +9,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+from starlette.staticfiles import StaticFiles
 
 from app.config import MAX_UPLOAD_BYTES
 from app.detector import DetectorUnavailableError
@@ -95,6 +97,9 @@ app.add_middleware(
 )
 
 
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "dist"
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -133,3 +138,7 @@ def download_report(request: Request, report: ReportRequest) -> Response:
             "Cache-Control": "no-store",
         },
     )
+
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
