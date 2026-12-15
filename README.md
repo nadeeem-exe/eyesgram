@@ -2,6 +2,8 @@
 
 NoirLens is a local-first web app that estimates whether an image may be AI-generated. It combines a swappable Hugging Face image classifier with EXIF/software tags, C2PA Content Credentials, file hashes, an Error Level Analysis (ELA) preview, and an animated AI-score gauge.
 
+**Live app:** https://eyesgram-production.up.railway.app
+
 > **Not a verdict.** Detector scores can be wrong. ELA is an editing clue only. Missing EXIF is not proof of AI generation, and C2PA credentials do not establish that an image depicts the truth.
 
 ## Project layout
