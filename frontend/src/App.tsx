@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
+import { motion, useReducedMotion } from "framer-motion"
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -133,7 +134,7 @@ function App() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
           <a className="flex items-center gap-3" href="#" aria-label="AI Image Detector home">
             <span className="brand-mark"><ScanSearch size={20} strokeWidth={1.7} /></span>
-            <span className="text-sm font-bold tracking-[0.14em]">AI IMAGE DETECTOR<span className="text-crimson">.</span></span>
+            <span className="text-sm font-bold tracking-[0.14em]">NOIRLENS<span className="text-crimson">.</span></span>
           </a>
           <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] text-white/55">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -255,9 +256,11 @@ function App() {
                     <span className="text-xs text-white/40">{result.image.width} × {result.image.height}</span>
                   </div>
                 </div>
-                <div className="space-y-4">
-                  <ScoreBar label="AI-generated" score={result.ai_score} tone="red" />
-                  <ScoreBar label="Likely real" score={result.real_score} tone="neutral" />
+                <div className="grid grid-cols-[116px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[132px_minmax(0,1fr)]">
+                  <ScoreGauge score={result.ai_score} />
+                  <div className="space-y-4">
+                    <ScoreBar label="Likely real" score={result.real_score} tone="neutral" />
+                  </div>
                 </div>
                 <div className="rounded-lg border border-white/[0.07] bg-black/20 p-3 text-[11px] leading-5 text-white/40">
                   {result.classification === "Inconclusive"
@@ -388,11 +391,63 @@ function App() {
       </main>
       <footer className="border-t border-white/[0.07]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-[10px] text-white/25 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span>AI IMAGE DETECTOR / IMAGE FORENSICS</span>
+          <span>NOIRLENS / IMAGE FORENSICS</span>
           <span>LOCAL INFERENCE · NO IMAGE UPLOADS TO THIRD-PARTY SERVICES</span>
         </div>
       </footer>
     </div>
+  )
+}
+
+function ScoreGauge({ score }: { score: number }) {
+  const shouldReduceMotion = useReducedMotion()
+  const normalizedScore = Math.min(1, Math.max(0, score))
+  const radius = 47
+  const circumference = 2 * Math.PI * radius
+
+  return (
+    <figure className="flex flex-col items-center gap-2">
+      <div
+        role="img"
+        aria-label={`AI probability ${formatPercent(score)}. Model confidence estimate.`}
+        className="relative h-28 w-28 sm:h-32 sm:w-32"
+      >
+        <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden="true">
+          <circle
+            cx="60"
+            cy="60"
+            r={radius}
+            fill="none"
+            stroke="rgba(255,255,255,0.09)"
+            strokeWidth="7"
+          />
+          <motion.circle
+            cx="60"
+            cy="60"
+            r={radius}
+            fill="none"
+            stroke="#e50914"
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={shouldReduceMotion ? false : { strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: circumference * (1 - normalizedScore) }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 1,
+              ease: "easeOut",
+            }}
+            transform="rotate(-90 60 60)"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="font-mono text-2xl font-semibold tabular-nums text-[#f5f5f5] sm:text-3xl">
+            {formatPercent(score)}
+          </span>
+          <span className="mt-1 text-[9px] tracking-[0.14em] text-white/40">AI SCORE</span>
+        </div>
+      </div>
+      <figcaption className="text-[10px] text-white/45">AI probability estimate</figcaption>
+    </figure>
   )
 }
 

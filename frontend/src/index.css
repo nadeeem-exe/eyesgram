@@ -4,8 +4,8 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #f5f4f3;
-  background: #090909;
+  color: #f5f5f5;
+  background: #050505;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -16,20 +16,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; }
 .font-display { font-family: "Space Grotesk", sans-serif; }
 .panel-card {
-  border: 1px solid rgba(255,255,255,.075);
+  border: 1px solid rgba(229,9,20,.22);
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  background: #0f0f0f;
   box-shadow: 0 18px 60px rgba(0,0,0,.2);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
+.panel-card:hover { border-color: rgba(229,9,20,.38); box-shadow: 0 18px 60px rgba(0,0,0,.2), 0 0 22px rgba(229,9,20,.06); }
 .brand-mark {
   display: grid;
   width: 35px;
   height: 35px;
   place-items: center;
-  border: 1px solid rgba(229,43,67,.4);
+  border: 1px solid rgba(229,9,20,.4);
   border-radius: 10px;
-  color: #e52b43;
-  background: rgba(229,43,67,.08);
+  color: #e50914;
+  background: rgba(229,9,20,.08);
 }
 .eyebrow, .section-label {
   color: rgba(255,255,255,.38);
@@ -38,9 +40,18 @@ button { font: inherit; }
   letter-spacing: .15em;
 }
 .eyebrow { display: flex; align-items: center; gap: 9px; }
-.eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: #e52b43; box-shadow: 0 0 12px rgba(229,43,67,.7); }
+.eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: #e50914; box-shadow: 0 0 12px rgba(229,9,20,.7); }
 .icon-tile { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; color: rgba(255,255,255,.45); }
 .upload-zone { background: radial-gradient(ellipse at 50% 45%, rgba(229,43,67,.035), transparent 66%), rgba(0,0,0,.2); }
-.primary-button { background: #d8213a; color: white; transition: background .2s ease, transform .2s ease; }
-.primary-button:hover:not(:disabled) { background: #ed304a; transform: translateY(-1px); }
-::selection { color: white; background: rgba(229,43,67,.5); }
+.primary-button { background: #e50914; color: white; transition: background .2s ease, transform .2s ease; }
+.primary-button:hover:not(:disabled) { background: #f21b26; transform: translateY(-1px); }
+::selection { color: white; background: rgba(229,9,20,.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
