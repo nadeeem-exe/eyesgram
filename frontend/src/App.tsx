@@ -36,6 +36,7 @@ function App() {
   const [error, setError] = useState("")
   const [showAllMetadata, setShowAllMetadata] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [heatmapOpacity, setHeatmapOpacity] = useState(55)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -93,6 +94,7 @@ function App() {
     const {
       analysis_id, filename, analyzed_at, model_id, image, ai_score, real_score,
       classification, metadata, software_flags, c2pa, hashes, limitations,
+      heatmap_method, heatmap_report_preview,
     } = result
     try {
       const response = await fetch(`${API_URL}/api/report`, {
@@ -101,6 +103,7 @@ function App() {
         body: JSON.stringify({
           analysis_id, filename, analyzed_at, model_id, image, ai_score, real_score,
           classification, metadata, software_flags, c2pa, hashes, limitations,
+          heatmap_method, heatmap_report_preview,
         }),
       })
       if (!response.ok) {
@@ -277,10 +280,52 @@ function App() {
         </div>
 
         {result && (
+          <>
+          <section className="panel-card mt-6 p-5 sm:p-7">
+            <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="section-label">03 / MODEL INTERPRETATION</p>
+                <h2 className="mt-2 text-lg font-medium">Sensitivity heatmap</h2>
+                <p className="mt-2 max-w-2xl text-xs leading-5 text-white/40">
+                  {result.heatmap_note} Method: {result.heatmap_method}.
+                </p>
+              </div>
+              <label className="w-full max-w-56 text-xs text-white/55">
+                <span className="mb-2 flex justify-between">
+                  <span>Overlay opacity</span><span>{heatmapOpacity}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={heatmapOpacity}
+                  aria-label="Heatmap overlay opacity"
+                  onChange={(event) => setHeatmapOpacity(Number(event.target.value))}
+                  className="w-full accent-crimson"
+                />
+              </label>
+            </div>
+            <div className="relative mx-auto flex max-h-[500px] w-full items-center justify-center overflow-hidden rounded-lg bg-black">
+              <img src={previewUrl} alt="Analyzed original image" className="max-h-[500px] max-w-full object-contain" />
+              <img
+                src={`data:image/png;base64,${result.heatmap_preview}`}
+                alt="Model sensitivity heatmap overlay"
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                style={{ opacity: heatmapOpacity / 100 }}
+              />
+            </div>
+            <p className="mt-3 text-[11px] leading-5 text-white/35">
+              {result.heatmap_method === "Grad-CAM"
+                ? "Grad-CAM highlights image features that influenced the model's class score."
+                : "Occlusion sensitivity highlights regions where masking changes the model's AI score."}
+              {" "}Highlighted regions are an interpretation clue, not proof.
+            </p>
+          </section>
+
           <section className="mt-6 grid gap-6 lg:grid-cols-2">
             <div className="panel-card p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between">
-                <div><p className="section-label">03 / IMAGE INTEGRITY</p><h2 className="mt-2 text-lg font-medium">Error Level Analysis</h2></div>
+                <div><p className="section-label">04 / IMAGE INTEGRITY</p><h2 className="mt-2 text-lg font-medium">Error Level Analysis</h2></div>
                 <span className="rounded-full border border-amber-300/20 px-2.5 py-1 text-[9px] font-medium tracking-wider text-amber-200/75">EDITING CLUE ONLY</span>
               </div>
               <img src={`data:image/webp;base64,${result.ela_preview}`} alt="Error Level Analysis visualization" className="max-h-80 w-full rounded-lg bg-black object-contain" />
@@ -289,7 +334,7 @@ function App() {
 
             <div className="panel-card p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-3">
-                <div><p className="section-label">04 / FILE DETAILS</p><h2 className="mt-2 text-lg font-medium">Metadata &amp; fingerprints</h2></div>
+                <div><p className="section-label">05 / FILE DETAILS</p><h2 className="mt-2 text-lg font-medium">Metadata &amp; fingerprints</h2></div>
                 <button onClick={downloadReport} disabled={downloading} className="flex shrink-0 items-center gap-2 rounded-md border border-white/10 px-3 py-2 text-[11px] text-white/65 transition hover:border-crimson/40 hover:text-white disabled:opacity-40">
                   {downloading ? <LoaderCircle size={14} className="animate-spin" /> : <ArrowDownToLine size={14} />}
                   {downloading ? "Preparing…" : "PDF report"}
@@ -325,6 +370,7 @@ function App() {
               </div>
             </div>
           </section>
+          </>
         )}
 
         <section className="mt-8 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 sm:p-6">

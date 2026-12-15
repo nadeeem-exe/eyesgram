@@ -1,3 +1,5 @@
+import base64
+import binascii
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -42,6 +44,8 @@ class AnalysisReport(BaseModel):
     software_flags: list[str] = Field(default_factory=list, max_length=20)
     c2pa: C2PAInfo
     hashes: HashInfo
+    heatmap_method: str | None = Field(default=None, max_length=40)
+    heatmap_report_preview: str | None = Field(default=None, max_length=3_000_000)
     limitations: list[str] = Field(max_length=20)
 
     @field_validator("metadata")
@@ -56,6 +60,19 @@ class AnalysisReport(BaseModel):
     def limit_software_flags(cls, value: list[str]) -> list[str]:
         if any(len(flag) > 500 for flag in value):
             raise ValueError("Software flag exceeds the supported size.")
+        return value
+
+    @field_validator("heatmap_report_preview")
+    @classmethod
+    def validate_heatmap_preview(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        try:
+            decoded = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise ValueError("Heatmap preview must be valid base64.") from error
+        if not decoded.startswith(b"\xff\xd8\xff"):
+            raise ValueError("Heatmap report preview must be a JPEG image.")
         return value
 
 

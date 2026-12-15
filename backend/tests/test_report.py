@@ -1,6 +1,9 @@
+import base64
+import io
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.main import app
 from app.report import build_pdf_report
@@ -54,9 +57,36 @@ def test_report_endpoint_rejects_invalid_scores() -> None:
     assert response.status_code == 422
 
 
+def test_report_endpoint_includes_heatmap_when_provided() -> None:
+    image = io.BytesIO()
+    Image.new("RGB", (16, 12), (200, 30, 40)).save(image, format="JPEG")
+    payload = report_payload()
+    payload["heatmap_method"] = "Occlusion sensitivity"
+    payload["heatmap_report_preview"] = base64.b64encode(image.getvalue()).decode("ascii")
+
+    response = TestClient(app).post("/api/report", json=payload)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF-")
+
+
 def test_report_escapes_markup_and_handles_unrepresentable_metadata() -> None:
     payload = report_payload()
     payload["filename"] = "<script>alert(1)</script>"
     payload["metadata"] = {"Description": "snowman ☃\x00"}
     pdf = build_pdf_report(payload)
     assert pdf.startswith(b"%PDF-")
+
+
+def test_pdf_includes_heatmap_preview_when_available() -> None:
+    image = io.BytesIO()
+    Image.new("RGB", (16, 12), (200, 30, 40)).save(image, format="JPEG")
+    payload = report_payload()
+    payload["heatmap_method"] = "Occlusion sensitivity"
+    payload["heatmap_report_preview"] = base64.b64encode(image.getvalue()).decode("ascii")
+
+    pdf = build_pdf_report(payload)
+
+    assert pdf.startswith(b"%PDF-")
+    assert pdf.rstrip().endswith(b"%%EOF")

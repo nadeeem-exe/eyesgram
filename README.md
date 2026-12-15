@@ -12,6 +12,7 @@ backend/
     c2pa_reader.py    # C2PA manifest/validation reader, no remote manifest fetch
     config.py         # Upload, pixel, and model settings
     detector.py       # Local Transformers inference and score mapping
+    heatmap.py        # CNN Grad-CAM and transformer occlusion maps
     image_utils.py    # Magic-byte validation, EXIF, hashes, ELA
     main.py           # FastAPI endpoints and request rate limits
     report.py         # PDF report generation
@@ -102,7 +103,8 @@ The first analysis needs internet access to download model files from Hugging Fa
 - C2PA remote manifest fetching and certificate-anchor trust are disabled. The report indicates that certificate trust is not established; a credential manifest is not a guarantee of truth.
 - SHA-256 and MD5 are computed over the original uploaded bytes. MD5 is included only as a legacy fingerprint, not a security guarantee.
 - ELA compares the image with a JPEG recompression and amplifies differences for display; it is not an authenticity test.
-- A PDF is built from the analysis result data only. It does not include or re-upload the original image.
+- A model sensitivity map uses Grad-CAM for supported CNN model types and occlusion sensitivity for transformer models such as the default Swin detector. It visualizes model behavior, not image provenance or authenticity.
+- A PDF includes the sensitivity visualization and method with an explicit interpretation caveat. It does not include or re-upload the original image.
 
 ## Tests and production build
 

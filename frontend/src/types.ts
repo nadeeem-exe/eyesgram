@@ -7,6 +7,10 @@ export type AnalysisResult = {
   ai_score: number
   real_score: number
   classification: "AI-generated" | "Likely real" | "Inconclusive" | string
+  heatmap_preview: string
+  heatmap_report_preview: string
+  heatmap_method: string
+  heatmap_note: string
   metadata: Record<string, string>
   exif_present: boolean
   software_flags: string[]

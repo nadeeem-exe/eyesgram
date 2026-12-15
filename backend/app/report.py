@@ -1,3 +1,4 @@
+import base64
 import io
 import re
 from xml.sax.saxutils import escape
@@ -9,6 +10,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     HRFlowable,
+    Image as ReportImage,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -177,8 +179,26 @@ def build_pdf_report(analysis: dict) -> bytes:
     ]))
     story.extend([
         hash_table,
-        Paragraph("Interpretation limits", styles["Section"]),
     ])
+    heatmap_preview = analysis.get("heatmap_report_preview")
+    if heatmap_preview:
+        preview = ReportImage(io.BytesIO(base64.b64decode(heatmap_preview)))
+        preview.drawWidth = 120 * mm
+        preview.drawHeight = min(
+            85 * mm,
+            preview.drawWidth * preview.imageHeight / preview.imageWidth,
+        )
+        story.extend([
+            Paragraph("Model sensitivity map", styles["Section"]),
+            _paragraph(
+                f'{analysis.get("heatmap_method") or "Model heatmap"}: '
+                "highlighted regions show model sensitivity only, not proof of image origin.",
+                styles["Footnote"],
+            ),
+            Spacer(1, 2 * mm),
+            preview,
+        ])
+    story.append(Paragraph("Interpretation limits", styles["Section"]))
     story.extend(
         _paragraph(limit, styles["Footnote"])
         for limit in analysis["limitations"]
