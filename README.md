@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./assets/banner.svg" alt="NoirLens AI Image Detector" width="100%">
+</div>
+
 # AI Image Detector
 
 NoirLens is a local-first web app that estimates whether an image may be AI-generated. It combines a swappable Hugging Face image classifier with EXIF/software tags, C2PA Content Credentials, file hashes, an Error Level Analysis (ELA) preview, and an animated AI-score gauge.
